@@ -162,7 +162,7 @@ The `Stop` hook runs `dotnet build --nologo --verbosity minimal` once at the end
 
 **Builds:** Never run `dotnet build` / `dotnet publish` with MSBuild node reuse — it exhausts this machine's memory. Always set `MSBUILDDISABLENODEREUSE=1` and pass `-nodeReuse:false`, and state that explicitly in any subagent prompt that builds .NET. See `.ai/project/preferences.md` → Environment → Builds.
 
-**CI:** `.github/workflows/ci.yml` (GitHub Actions) replaces the former Azure DevOps pipeline. The `build` job runs restore/build/pack/test on `ubuntu-latest`; the `release` job signs and publishes from `windows-2025` because the tool calls `mssign32`/`crypt32`. Native signing tests are gated with `[OSCondition(OperatingSystems.Windows)]` and skip on Linux. Repository variables and the `NUGET_USER` secret are created by `scripts/Set-GitHubSettings.ps1`; the full list is in the header of `.github/workflows/ci.yml`.
+**CI:** `.github/workflows/ci.yml` (GitHub Actions) replaces the former Azure DevOps pipeline. The `build` job runs restore/build/pack/test on `ubuntu-latest`; the `release` job signs and publishes from `windows-2025`, only when `scripts/release-needed.mjs` finds a change for users, because the tool calls `mssign32`/`crypt32`. Native signing tests are gated with `[OSCondition(OperatingSystems.Windows)]` and skip on Linux. Repository variables and the `NUGET_USER` secret are created by `scripts/Set-GitHubSettings.ps1`; the full list is in the header of `.github/workflows/ci.yml`.
 
 ## Configuration
 

@@ -36,17 +36,25 @@
 
 name: CI
 
+# What starts a build: edit the list under "paths". Only a change to one of these files builds and tests. "**" crosses
+# folders, and a line with "!" takes files out again. Everything else is skipped. A pull request is
+# reported when a project uses a file that is not in this list. Start CI by hand on a branch to try out a workflow.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths: &what-starts-a-build
+      - 'src/**'
+      - 'tests/**'
+      - '*.slnx'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'nuget.config'
+      - 'icon.png' # in every package
+      - '!**/*.md'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '**/*.md'
+    paths: *what-starts-a-build
   workflow_dispatch:
     inputs:
       build_number:
@@ -58,6 +66,15 @@ permissions:
   contents: read
 
 env:
+  # What is published: edit this list. Only a change to one of these files, or to a NuGet package used under src/, publishes a
+  # new version. Tests, workflows and development packages do not. global.json counts, because the .NET runtime of that SDK is
+  # inside the packages.
+  SHIPPED_PATHS: |
+    src/**
+    icon.png
+    global.json
+    Directory.Build.props
+    !**/*.md
   DOTNET_NOLOGO: 'true'
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
@@ -81,11 +98,18 @@ jobs:
     outputs:
       buildNumber: ${{ steps.version.outputs.buildNumber }}
       versionPackage: ${{ steps.version.outputs.VersionPackage }}
+      publish: ${{ github.event_name == 'workflow_dispatch' || steps.content.outputs.needed == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      # Compared with the last release, so a change that was skipped before still counts. A run started by hand always publishes.
+      - name: Check what changed for users
+        id: content
+        if: github.event_name == 'push'
+        run: node scripts/release-needed.mjs
 
       - name: Set version variables
         id: version
@@ -260,8 +284,8 @@ jobs:
     concurrency:
       group: ci-release-${{ github.ref }}
       cancel-in-progress: false
-    # `main` publishes a release through `production`. Pull requests stop after the build job.
-    if: github.ref == 'refs/heads/main'
+    # `main` publishes a release through `production`, if something changed for users. Pull requests stop after the build job.
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
     runs-on: windows-2025
     environment: production
     timeout-minutes: 60
