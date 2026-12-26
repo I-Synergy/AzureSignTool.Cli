@@ -3,6 +3,12 @@
 **Written By:** Reasonix Code
 **Next Session May Use:** Claude Code | Copilot | Reasonix Code | Any
 
+## Current: only a change for users publishes a version (2026-12-26)
+
+Written by Claude Code. `ci.yml` builds only for files in its `paths` list, and its release job runs only when
+`scripts/release-needed.mjs` finds a change in the published packages. Package updates arrive as pull requests on
+`orchestration/packages`.
+
 ## Task Summary
 
 Two related changes landed in one session:
