@@ -260,8 +260,8 @@ internal static class SignCommand
     {
         if (!ValidateArguments(options))
         {
-            await Console.Error.WriteLineAsync().ConfigureAwait(false);
-            await Console.Error.WriteLineAsync("Use --help for additional information and usage.").ConfigureAwait(false);
+            await Console.Error.WriteLineAsync(ReadOnlyMemory<char>.Empty, cancellationToken).ConfigureAwait(false);
+            await Console.Error.WriteLineAsync("Use --help for additional information and usage.".AsMemory(), cancellationToken).ConfigureAwait(false);
             return HRESULT.E_INVALIDARG;
         }
 
@@ -269,13 +269,13 @@ internal static class SignCommand
         // itself talks to mssign32/crypt32, so execution is Windows-only.
         if (!OperatingSystem.IsWindows())
         {
-            await Console.Error.WriteLineAsync("Azure Sign Tool is only supported on Windows.").ConfigureAwait(false);
+            await Console.Error.WriteLineAsync("Azure Sign Tool is only supported on Windows.".AsMemory(), cancellationToken).ConfigureAwait(false);
             return HRESULT.E_PLATFORMNOTSUPPORTED;
         }
 
         if (!OperatingSystem.IsWindowsVersionAtLeast(10))
         {
-            await Console.Error.WriteLineAsync("Azure Sign Tool requires Windows 10 or later.").ConfigureAwait(false);
+            await Console.Error.WriteLineAsync("Azure Sign Tool requires Windows 10 or later.".AsMemory(), cancellationToken).ConfigureAwait(false);
             return HRESULT.E_PLATFORMNOTSUPPORTED;
         }
 
